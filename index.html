@@ -1,0 +1,1480 @@
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>STRAUCH.BURGERS | Las Mejores Hamburgesas</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;900&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+        <style>
+            
+            .finalizar-btn {
+        width: 100%;
+        padding: 14px;
+        background: #ffcc00;
+        color: #000;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 15px;
+    }
+
+    .finalizar-btn:hover {
+        background: #e6b800;
+        transform: scale(1.03);
+    }
+
+    .finalizar-btn:active {
+        transform: scale(0.98);
+    }/* CONTENEDOR PRINCIPAL DEL CHAT */
+    #order-chat {
+        display: none;           /* seguirá oculto hasta abrir */
+        position: fixed;
+        bottom: 0;
+        right: 20px;
+        width: 400px;            /* ancho decente */
+        height: 70vh;            /* más alto para ver varios mensajes */
+        background: #111;
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 0 20px rgba(0,0,0,0.4);
+        padding: 15px;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;        /* scroll cuando hay muchos mensajes */
+    }
+
+
+    /* HEADER DEL CHAT */
+    .chat-header {
+        background: #111;
+        color: white;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #333;
+    }
+
+    /* AVATAR */
+    .chat-avatar {
+        width:65px;
+        height: 65px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* TITULO */
+    .chat-title {
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    /* AREA DE MENSAJES */
+    .chat-messages {
+        flex: 1;              /* ocupa todo el espacio disponible */
+        padding: 10px;
+        overflow-y: auto;
+        background: #111;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* MENSAJES DEL BOT */
+    .chat-message.bot {
+        background: #1f1f1f;  /* fondo oscuro */
+        color: #fff;           /* texto blanco */
+        padding: 10px;
+        border-radius: 10px;
+        align-self: flex-start;
+        max-width: 80%;
+    }
+
+    /* MENSAJES DEL USUARIO */
+    .chat-message.user {
+        background: #ffcc00;  /* amarillo */
+        color: #000;           /* texto negro */
+        padding: 10px;
+        border-radius: 10px;    
+        align-self: flex-end;
+        max-width: 80%;
+    }
+
+    /* CONTENEDOR DE BOTONES */
+    .chat-buttons {
+        padding: 10px;
+        border-top: 1px solid #333;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        background: #111;
+        max-height: 120px;
+        overflow-y: auto;
+    }
+
+    /* BOTONES */
+    .chat-buttons button {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        background: #ffcc00;
+        color: #000;
+        transition: 0.2s;
+    }
+
+    .chat-buttons button:hover {
+        background: #e6b800;
+    }
+
+    /* INPUTS */
+    .chat-buttons input {
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+
+
+    .chat-box {
+        max-height: 400px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .bot-msg {
+        background: #1f1f1f;
+        padding: 10px;
+        border-radius: 10px;
+        align-self: flex-start;
+    }
+
+    .user-msg {
+        background: #ffcc00;
+        color: black;
+        padding: 10px;
+        border-radius: 10px;
+        align-self: flex-end;
+    }
+
+    .chat-buttons button {
+        margin: 5px 5px 0 0;
+        padding: 6px 10px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #ffcc00;
+        font-weight: bold;
+    }
+            .menu-filters {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 10px 20px;
+        border-radius: 30px;
+        border: 2px solid var(--amarillo);
+        background: transparent;
+        color: var(--amarillo);
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--amarillo);
+        color: var(--negro);
+    }
+            :root {
+                --amarillo: #FFD60A;
+                --amarillo-oscuro: #E6C009;
+                --negro: #0D0D0D;
+                --negro-claro: #1A1A1A;
+                --negro-medio: #2D2D2D;
+                --blanco: #F5F5F5;
+            }
+
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+
+            body {
+                font-family: 'Poppins', sans-serif;
+                background-color: var(--negro);
+                color: var(--blanco);
+                line-height: 1.6;
+                padding-top: 80px;
+            }
+
+            a { text-decoration: none; color: inherit; }
+
+            /* HEADER */
+            header {
+                background-color: rgba(13, 13, 13, 0.95);
+                padding: 1rem 5%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                position: fixed;
+                width: 100%;
+                top: 0;
+                z-index: 1000;
+                border-bottom: 3px solid var(--amarillo);
+            }
+
+            .logo {
+                font-size: 1.8rem;
+                font-weight: 900;
+                color: var(--blanco);
+                text-transform: uppercase;
+                letter-spacing: 2px;
+            }
+
+            .logo span { color: var(--amarillo); }
+
+            .cart-icon {
+                position: relative;
+                cursor: pointer;
+                font-size: 1.5rem;
+                color: var(--blanco);
+            }
+
+            .cart-count {
+                position: absolute;
+                top: -10px;
+                right: -10px;
+                background: var(--amarillo);
+                color: var(--negro);
+                font-size: 0.75rem;
+                font-weight: bold;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* HERO */
+            .hero {
+                height: 100vh;
+                background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                            url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-1.2.format&fit=crop&w=1950&q=80');
+                background-size: cover;
+                background-position: center;
+                display: flex;
+        
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                padding: 0 20px;
+            }
+
+            .hero h1 {
+                font-size: 4rem;
+                color: var(--blanco);
+                margin-bottom: 20px;
+                text-transform: uppercase;
+                letter-spacing: 3px;
+            }
+
+            .hero p { font-size: 1.2rem; margin-bottom: 30px; max-width: 600px; }
+
+            .btn {
+                padding: 12px 30px;
+                background-color: var(--amarillo);
+                color: var(--negro);
+                border-radius: 30px;
+                font-weight: bold;
+                transition: all 0.3s;
+                border: none;
+                cursor: pointer;
+            }
+
+            .btn:hover { background-color: var(--amarillo-oscuro); transform: scale(1.05); }
+
+            /* MENÚ */
+            .menu-section { padding: 80px 10%; text-align: center; }
+
+            .section-title {
+                font-size: 2.5rem;
+                margin-bottom: 50px;
+                color: var(--blanco);
+                text-transform: uppercase;
+            }
+
+            .section-title span { color: var(--amarillo); border-bottom: 3px solid var(--amarillo); }
+
+            .menu-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 30px;
+            }
+
+            .menu-item {
+                background-color: var(--negro-claro);
+                border-radius: 15px;
+                overflow: hidden;
+                transition: transform 0.3s, box-shadow 0.3s;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                border: 2px solid transparent;
+            }
+
+            .menu-item:hover { transform: translateY(-10px); border-color: var(--amarillo); }
+
+            .menu-img {
+        width: 100%;
+        height: 120px;   /* imagen más chica */
+        object-fit: cover;
+        display: block;
+        border-radius: 8px;
+    }
+
+            .menu-info { padding: 20px; }
+
+            .menu-info h3 { color: var(--blanco); font-size: 1.4rem; margin-bottom: 10px; text-transform: uppercase; }
+
+            .price { color: var(--amarillo); font-size: 1.3rem; font-weight: bold; display: block; margin-bottom: 15px; }
+
+            .menu-info p { font-size: 0.9rem; color: #aaa; margin-bottom: 20px; }
+
+            /* CARRITO MODAL */
+            .cart-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                z-index: 2000;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s;
+            }
+
+            .cart-overlay.active { opacity: 1; visibility: visible; }
+
+            .cart-modal {
+                position: absolute;
+                right: -400px;
+                top: 0;
+                width: 400px;
+                max-width: 100%;
+                height: 100%;
+                background: var(--negro-claro);
+                transition: right 0.3s;
+                display: flex;
+                flex-direction: column;
+                border-left: 3px solid var(--amarillo);
+            }
+
+            .cart-overlay.active .cart-modal { right: 0; }
+
+            .cart-header {
+                padding: 20px;
+                border-bottom: 1px solid var(--negro-medio);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .cart-header h2 { font-size: 1.5rem; color: var(--amarillo); text-transform: uppercase; }
+
+            .close-cart { background: none; border: none; color: var(--blanco); font-size: 1.5rem; cursor: pointer; }
+
+            .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+
+            .cart-item {
+                display: flex;
+                gap: 15px;
+                margin-bottom: 20px;
+                padding-bottom: 20px;
+                border-bottom: 1px solid var(--negro-medio);
+            }
+
+            .cart-item img {
+                width: 70px;
+                height: 70px;
+                object-fit: cover;
+                border-radius: 10px;
+                border: 2px solid var(--amarillo);
+            }
+
+            .cart-item-info { flex: 1; }
+
+            .cart-item-title { font-weight: 600; margin-bottom: 5px; text-transform: uppercase; font-size: 0.9rem; }
+
+            .cart-item-price { color: var(--amarillo); font-weight: 700; }
+
+            .cart-item-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+
+            .qty-btn {
+                width: 30px;
+                height: 30px;
+                background: var(--amarillo);
+                border: none;
+                border-radius: 5px;
+                color: var(--negro);
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            .remove-item { background: none; border: none; color: #ff4757; cursor: pointer; margin-left: auto; }
+
+            .cart-footer {
+                padding: 20px;
+                border-top: 1px solid var(--negro-medio);
+                background: var(--negro);
+            }
+
+            .cart-total {
+                display: flex;
+                justify-content: space-between;
+                font-size: 1.3rem;
+                font-weight: 700;
+                margin-bottom: 20px;
+                color: var(--amarillo);
+            }
+
+            .checkout-btn {
+                width: 100%;
+                padding: 15px;
+                background: var(--amarillo);
+                border: none;
+                border-radius: 10px;
+                color: var(--negro);
+                font-size: 1rem;
+                font-weight: 700;
+                cursor: pointer;
+                text-transform: uppercase;
+            }
+
+            .empty-cart { text-align: center; padding: 40px; color: #999; }
+            .empty-cart i { font-size: 4rem; margin-bottom: 20px; color: var(--amarillo); opacity: 0.3; }
+
+            /* TOAST */
+            .toast {
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100px);
+                background: var(--amarillo);
+                color: var(--negro);
+                padding: 15px 30px;
+                border-radius: 10px;
+                font-weight: 600;
+                z-index: 3000;
+                opacity: 0;
+                transition: all 0.3s;
+            }
+
+            .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+            /* FOOTER */
+            footer {
+                background-color: #050505;
+                padding: 50px 20px 20px;
+                text-align: center;
+                margin-top: 50px;
+                border-top: 3px solid var(--amarillo);
+            }
+
+            .social-icons { margin-bottom: 25px; display: flex; justify-content: center; gap: 20px; }
+
+            .social-icons a {
+                width: 50px;
+                height: 50px;
+                background: var(--negro-medio);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                font-size: 1.3rem;
+                transition: all 0.3s;
+                border: 2px solid transparent;
+            }
+
+            .social-icons a:hover { background: var(--amarillo); color: var(--negro); transform: translateY(-5px); border-color: var(--amarillo); }
+
+            footer p { color: #888; margin-bottom: 5px; }
+            footer p:last-child { font-weight: bold; color: var(--amarillo); }
+
+            @media (max-width: 768px) {
+                .hero h1 { font-size: 2.5rem; }
+                .cart-modal { width: 100%; right: -100%; }
+                /* ====== OPTIMIZACIÓN MÓVIL ====== */
+    @media (max-width: 768px) {
+        header {
+            padding: 0.5rem 3%;
+        }
+        .logo {
+            font-size: 1.5rem;
+        }
+        .cart-icon {
+            font-size: 1.2rem;
+        }
+        .hero h1 {
+            font-size: 2.2rem;
+        }
+        .hero p {
+            font-size: 1rem;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+        .menu-grid {
+            grid-template-columns: 1fr; /* una columna */
+            gap: 15px;
+        }
+        .menu-img {
+            height: 100px;
+        }
+        .chat-container {
+            width: 95% !important;
+            height: 80vh;
+            bottom: 0;
+            right: 2.5%;
+            border-radius: 12px 12px 0 0;
+        }
+        .chat-buttons {
+            flex-direction: column;
+            max-height: 150px;
+            gap: 5px;
+        }
+        .chat-buttons button, .chat-buttons input {
+            width: 100%;
+            font-size: 0.9rem;
+            padding: 8px;
+        }
+        .cart-modal {
+            width: 100% !important;
+            right: -100% !important;
+        }
+    }
+            }
+            @media (max-width: 768px) {
+        .cart-overlay.active .cart-modal {
+            right: 0 !important;
+        }
+    }
+    .close-chat {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .close-chat:hover {
+        color: #ffcc00;
+    }
+    @media (max-width: 768px) {
+        #order-chat {
+            width: 95% !important;
+            height: 80vh !important;
+            bottom: 0;
+            right: 2.5%;
+            border-radius: 12px 12px 0 0;
+        }
+        .chat-buttons {
+            flex-direction: column;
+            max-height: 150px;
+            gap: 5px;
+        }
+        .chat-buttons button, .chat-buttons input {
+            width: 100%;
+            font-size: 0.9rem;
+            padding: 8px;
+        }
+    }
+    /* ================= PROMOCIONES CARRUSEL ================= */
+
+        
+
+    @media (max-width: 768px) {
+        .carousel-slide img {
+            height: 220px;
+        }
+        .promo-info h3 {
+            font-size: 1.3rem;
+        }
+    }
+    /* ================= HERO CARRUSEL ================= */
+.hero-carousel {
+    position: relative;
+    z-index: 10;
+    height: 85vh;   /* antes 100vh */
+    min-height: 500px;
+    overflow: hidden;
+}
+    .hero-track {
+        display: flex;
+        height: 100%;
+        transition: transform 0.6s ease-in-out;
+    }
+
+.hero-slide {
+    min-width: 100%;
+    height: 100%;   /* 🔥 clave */
+
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        position: relative;
+    }
+
+    .hero-slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.65);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 700px;
+        padding: 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+    }
+
+    .hero-content p {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+    }
+
+    .hero-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        
+        width: 60px;
+        height: 60px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: var(--amarillo);
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+
+        font-size: 1.6rem;
+        font-weight: bold;
+
+        z-index: 3;
+        transition: 0.3s ease;
+    }
+
+    .hero-btn:hover {
+        background: var(--amarillo-oscuro);
+        transform: translateY(-50%) scale(1.1);
+    }
+    .hero-btn {
+        box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+    }
+
+    .hero-btn.prev { left: 20px; }
+    .hero-btn.next { right: 20px; }
+    @media (max-width: 768px) {
+        .hero-btn {
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+        }
+    }   
+    @media (max-width: 768px) {
+        .hero-content h1 {
+            font-size: 2.2rem;
+            }
+        }
+    /* Forzar el chat por encima de todo */
+#order-chat {
+    position: fixed !important;
+    z-index: 999999 !important;
+}
+
+
+            </style>
+        </head>
+
+        <body>
+        <div id="order-chat" class="chat-container">
+
+            <!-- Header del Chat -->
+            <div class="chat-header">
+                <img src="perfil.jpg" alt="Perfil" class="chat-avatar">
+                <span class="chat-title">Chat Pedido</span>
+                <button class="close-chat" onclick="closeChat()">X</button>
+            </div>
+
+            <!-- Mensajes -->
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <!-- Botones dinámicos -->
+        <div id="chat-buttons" class="chat-buttons"></div>
+
+    </div>  
+
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo">STRAUCH<span>.BURGERS</span></div>
+            <div class="cart-icon" onclick="toggleCart()">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </header>
+
+        <!-- HERO -->
+    <section class="hero-carousel">
+
+        <div class="hero-track" id="heroTrack">
+
+            <!-- SLIDE 1 (Tu actual hero) -->
+            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-1.2.format&fit=crop&w=1950&q=80');">
+                <div class="hero-content">
+                    <h1>Sabor Increíble</h1>
+                    <p>Las hamburguesas más jugosas de la ciudad. Ingredientes frescos, carne 100% de res y salsas caseras.</p>
+                    <a href="#menu" class="btn">Ver Menú</a>
+                </div>
+            </div>
+
+            <!-- SLIDE 2 -->
+            <div class="hero-slide" style="background-image: url('2.png');">
+                <div class="hero-content">
+                    <h1>2 x 9500 Artesanal</h1>
+                    <p>Disponible hasta marzo</p>
+                    <button class="btn" onclick="addToCart('Artesanal Simple Promo (2) ', 9500, '2.png')">
+                        Ordenar Ahora
+                    </button>
+                </div>
+            </div>
+
+            <!-- SLIDE 3 -->
+            <div class="hero-slide" style="background-image: url('2.png');">
+                <div class="hero-content">
+                    <h1>HAMBURGESA DEL MES?</h1>
+                    <p>Cual sera la Hamburgesa del mes?, muy Pronto...</p>
+                
+                
+            
+                </div>
+            </div>
+
+        </div>
+
+        <button class="hero-btn prev" onclick="moveHero(-1)">❮</button>
+        <button class="hero-btn next" onclick="moveHero(1)">❯</button>
+
+    </section>
+        <!-- PROMOCIONES -->
+
+
+        <!-- MENÚ -->
+    <section class="menu-section" id="menu">
+        <h2 class="section-title"><span>Nuestro Menú</span></h2>
+
+    
+    <div class="menu-filters">
+        <button onclick="filterMenu('burgers', this)" class="filter-btn active">Burgers</button>
+        <button onclick="filterMenu('chicken', this)" class="filter-btn">Chicken</button>
+        <button onclick="filterMenu('extras', this)" class="filter-btn">Cambios</button>
+    </div>
+
+        <div class="menu-grid">
+
+            <!-- ================= BURGER STRAUCH ================= -->
+    <div class="menu-item burgers">
+        <img src="2.png" class="menu-img" alt="Artesanal Simple">
+        <div class="menu-info">
+            <h3 style="text-transform: capitalize;">Artesanal Simple</h3>
+            <p>Hamburguesa artesanal y queso cheddar.</p>
+            <span class="price">$5.500</span>
+            <button class="btn" onclick="addToCart('Artesanal Simple', 5500, '2.png')">
+                Ordenar
+            </button>
+        </div>
+    </div>
+        
+                <div class="menu-item burgers">
+        <img src="2.png" class="menu-img" alt="Artesanal Doble">
+        <div class="menu-info">
+            <h3 style="text-transform: capitalize;">Artesanal Doble </h3>
+                    <p>Hamburguesa artesanal doble y queso cheddar.</p>
+                    <span class="price">$8.000</span>
+                    <button class="btn" onclick="addToCart('Artesanal Doble', 8000, '2.png')">
+                Ordenar
+            </button>
+        </div>
+    </div>
+
+    <div class="menu-item burgers">
+        <img src="2.png" class="menu-img" alt="Artesanal Triple">
+        <div class="menu-info">
+            <h3 style="text-transform: capitalize;">Artesanal Simple</h3>
+            <p>Hamburguesa artesanal y queso cheddar.</p>
+            <span class="price">$11.000</span>
+            <button class="btn" onclick="addToCart('Artesanal Triple', 11000, '2.png')">
+                Ordenar
+            </button>
+        </div>
+    </div>
+        
+
+
+            <!-- ================= BACON ================= -->
+
+        <div class="menu-item burgers">
+                <img src="2.png" class="menu-img" alt="Bacon Simple">
+                <div class="menu-info"> 
+                    <h3 style="text-transform: capitalize;">Bacon Simple</h3>
+                    <p>Hamburguesa artesanal, queso cheddar y tocino.</p>
+                    <span class="price">$6.300</span>
+                    <button class="btn" onclick="addToCart('Bacon Simple', 6300, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+    <div class="menu-item burgers">
+                <img src="2.png" class="menu-img" alt="Bacon doble">
+            <div class="menu-info">
+                    <h3 style="text-transform: capitalize;">Bacon Doble</h3>
+                    <p>Hamburguesa artesanal doble, queso cheddar y tocino.</p>
+                    <span class="price">$8.800</span>
+                    <button class="btn" onclick="addToCart('Bacon Doble', 8800, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+            <!-- ================= ESPECIALES ================= -->
+
+            <div class="menu-item burgers">
+                <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                <h3 style="text-transform: capitalize;">El 1/4 Strauch </h3>
+                    <p>Hamburguesa artesanal, cheddar, pepinillos, cebolla, ketchup y mostaza.</p>
+                    <span class="price">$6.300</span>
+                    <button class="btn" onclick="addToCart('El 1/4 Strauch', 6300, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+            <div class="menu-item burgers">
+                <img src="2.png" class="menu-img">
+                <div class="menu-items">
+                    <h3>House</h3>
+                    <p>Hamburguesa artesanal, cheddar, lechuga, tomate y mayonesa.</p>
+                    <span class="price">$6.500</span>
+                    <button class="btn" onclick="addToCart('House', 6500, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+            <div class="menu-item burgers">
+                <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                    <h3>Italiana</h3>
+                    <p>Hamburguesa artesanal, palta, tomate y mayonesa.</p>
+                    <span class="price">$6.500</span>
+                    <button class="btn" onclick="addToCart('Italiana', 6500, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+        <div class="menu-item burgers">
+            <img src="2.png" class="menu-img">
+                <div class="menu-items">
+                    <h3>Not Strauch</h3>
+                    <p>Not burger, cheddar, lechuga, pepinillos, tomate y not mayo.</p>
+                    <span class="price">$7.500</span>
+                    <button class="btn" onclick="addToCart('Not Strauch', 7500, '2.png')">Ordenar</button>
+                </div>
+            </div>
+    <div class="menu-item burgers">
+        <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                    <h3>Rock and Rolls</h3>
+                    <p>Cheddar, mozzarella, tocino, cebolla frita y mayonesa.</p>
+                    <span class="price">$8.000</span>
+                    <button class="btn" onclick="addToCart('Rock and Rolls', 8000, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+        <div class="menu-item burgers">
+            <img src="2.png" class="menu-img">
+                <div class="menu-items">
+                    <h3>N York</h3>
+                    <p>Cheddar, pepinillos, tocino, lechuga, cebolla morada y mayonesa.</p>
+                    <span class="price">$8.000</span>
+                    <button class="btn" onclick="addToCart('N York', 8000, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+    <div class="menu-item burgers">
+        <img src="2.png" class="menu-img">
+                <div class="menu-items">
+                    <h3>Camino</h3>
+                    <p>Mozzarella, cebolla grillada y champiñón grillado.</p>
+                    <span class="price">$8.000</span>
+                    <button class="btn" onclick="addToCart('Camino', 8000, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+            <!-- ================= CHICKEN STRAUCH ================= -->
+
+            <div class="menu-item chicken">
+                <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                    <h3>Chicken Kids</h3>
+                    <p>5 mini chicken crocante acompañado de papas fritas.</p>
+                    <span class="price">$7.000</span>
+                    <button class="btn" onclick="addToCart('Chicken Kids', 7000, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+            <div class="menu-item chicken">
+                <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                    <h3>Chicken Classic</h3>
+                    <p>Pollo frito, cheddar, lechuga, tomate, pepinillos y mayonesa.</p>
+                    <span class="price">$7.800</span>
+                    <button class="btn" onclick="addToCart('Chicken Classic', 7800, '2.png')">Ordenar</button>
+                </div>
+            </div>
+    <div class="menu-item chicken">
+        <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                    <h3>Chicken BBQ</h3>
+                    <p>Pollo frito, cheddar, tocino y salsa BBQ americana.</p>
+                    <span class="price">$7.800</span>
+                    <button class="btn" onclick="addToCart('Chicken BBQ', 7800, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+            <div class="menu-item chicken">
+                <img src="2.png" class="menu-img">
+        <div class="menu-items">
+                    <h3>Chicken Italiana</h3>
+                    <p>Pollo frito, palta, tomate y mayonesa.</p>
+                    <span class="price">$7.800</span>
+                    <button class="btn" onclick="addToCart('Chicken Italiana', 7800, '2.png')">Ordenar</button>
+                </div>
+            </div>
+
+            <!-- ================= CAMBIOS ================= -->
+
+            <div class="menu-item extras">
+                <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                    <h3>Cambio Pan de Papa</h3>
+                    <p>Cambia tu pan brioche por pan de papa.</p>
+                    <span class="price">$490</span>
+                    <button class="btn" onclick="addToCart('Cambio Pan de Papa', 490, '2.png')">Agregar</button>
+                </div>
+            </div>
+
+        <div class="menu-item extras">
+            <img src="2.png" class="menu-img">
+            <div class="menu-items">
+                    <h3>Agregar 2 Chicken Strips</h3>
+                    <span class="price">$1.990</span>
+                    <button class="btn" onclick="addToCart('2 Chicken Strips', 1990, '2.png')">Agregar</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+        <!-- FOOTER -->
+        <footer>
+    <div class="social-icons">
+        <a href="https://www.instagram.com/strauch.burgers/" target="_blank">
+            <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://wa.me/56955369975" target="_blank">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="https://maps.app.goo.gl/mgboUnQrNEuiE8SW7" target="_blank">
+            <i class="fas fa-map-marker-alt"></i>
+        </a>
+    </div>
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.0051430504986!2d-70.7303005011127!3d-33.402511433956974!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9662c1ae05fafccb%3A0xeccdd4c6f1323ca1!2sStrauch%20Burgers!5e0!3m2!1ses!2scl!4v1772312471199!5m2!1ses!2scl" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            
+            <p>STRAUCH.BURGERS &copy; 2026</p>
+        </footer>
+
+        <!-- CARRITO MODAL -->
+        <div class="cart-overlay" id="cartOverlay" onclick="closeCartOutside(event)">
+            <div class="cart-modal" onclick="event.stopPropagation()">
+                <div class="cart-header">
+                    <h2><i class="fas fa-shopping-bag"></i> Tu Carrito</h2>
+                    <button class="close-cart" onclick="toggleCart()">&times;</button>
+                </div>
+                <div class="cart-items" id="cartItems">
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-basket"></i>
+                        <p>Tu carrito está vacío</p>
+                    </div>
+                </div>
+                <div class="cart-footer">
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <span id="cartTotal">$0.00</span>
+                    </div>
+            <button class="finalizar-btn" onclick="startChat()">Finalizar Compra</button>
+
+
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST -->
+        <div class="toast" id="toast">¡Agregado al carrito!</div>
+
+        <!-- JAVASCRIPT -->
+        <script>
+        // ==========================
+        // CARRITO DE COMPRAS
+        // ==========================
+
+
+        // Agregar al carrito
+        function addToCart(name, price, image) {
+            const existingItem = cart.find(item => item.name === name);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ name, price, image, quantity: 1 });
+            }
+
+            updateCart();
+            showToast();
+        }
+
+        // Actualizar carrito
+        function updateCart() {
+            const cartItemsEl = document.getElementById('cartItems');
+            const cartCountEl = document.getElementById('cartCount');
+            const cartTotalEl = document.getElementById('cartTotal');
+
+            cartItemsEl.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-basket"></i>
+                        <p>Tu carrito está vacío</p>
+                    </div>
+                `;
+            }
+
+            let total = 0;
+            let totalItems = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price * item.quantity;
+                totalItems += item.quantity;
+
+                cartItemsEl.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.name}</div>
+                            
+                            <div class="cart-item-price">$${(item.price * item.quantity).toLocaleString("es-CL")}</div>
+                                <button class="qty-btn" onclick="changeQuantity(${index}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button class="qty-btn" onclick="changeQuantity(${index}, 1)">+</button>
+                                <button class="remove-item" onclick="removeItem(${index})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartCountEl.textContent = totalItems;
+        cartTotalEl.textContent = "$" + total.toLocaleString("es-CL");
+        }
+
+        // Cambiar cantidad
+        function changeQuantity(index, change) {
+            cart[index].quantity += change;
+
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+
+            updateCart();
+        }
+
+        // Eliminar producto
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // Mostrar / Ocultar carrito
+        function toggleCart(forceOpen = false) {
+            const overlay = document.getElementById('cartOverlay');
+
+            if (forceOpen) {
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.toggle('active');
+            }
+        }
+
+        function closeCartOutside(e) {
+            if (e.target.id === "cartOverlay") {
+                toggleCart();
+            }
+        }
+
+        // Toast animación
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+
+
+    </script>
+    <script>
+    let cart = []; // Carrito
+    let tipoEntrega = "";
+    let direccionEntrega = "";
+    let metodoPago = "";
+    let resumenPedidoGlobal = ""; // Variable global para el resumen
+
+    // ==========================
+    // CARRITO DE COMPRAS
+    // ==========================
+    function addToCart(name, price, image) {
+        const existingItem = cart.find(item => item.name === name);
+        if (existingItem) {
+            existingItem.quantity++;
+        } else {
+            cart.push({ name, price, image, quantity: 1 });
+        }
+        updateCart();
+        showToast();
+    }
+
+    function updateCart() {
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartCountEl = document.getElementById('cartCount');
+        const cartTotalEl = document.getElementById('cartTotal');
+
+        cartItemsEl.innerHTML = '';
+
+        if (cart.length === 0) {
+            cartItemsEl.innerHTML = `
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>Tu carrito está vacío</p>
+                </div>
+            `;
+        }
+
+        let total = 0;
+        let totalItems = 0;
+
+        cart.forEach((item, index) => {
+            total += item.price * item.quantity;
+            totalItems += item.quantity;
+
+            cartItemsEl.innerHTML += `
+                <div class="cart-item">
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">$${(item.price * item.quantity).toLocaleString("es-CL")}</div>
+                        <button class="qty-btn" onclick="changeQuantity(${index}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn" onclick="changeQuantity(${index}, 1)">+</button>
+                        <button class="remove-item" onclick="removeItem(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        cartCountEl.textContent = totalItems;
+        cartTotalEl.textContent = "$" + total.toLocaleString("es-CL");
+    }
+
+    function changeQuantity(index, change) {
+        cart[index].quantity += change;
+        if (cart[index].quantity <= 0) cart.splice(index, 1);
+        updateCart();
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        updateCart();
+    }
+
+    function toggleCart(forceOpen = false) {
+        const overlay = document.getElementById('cartOverlay');
+        if (forceOpen) overlay.classList.add('active');
+        else overlay.classList.toggle('active');
+    }
+
+    function closeCartOutside(e) {
+        if (e.target.id === "cartOverlay") toggleCart();
+    }
+
+    function showToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ==========================
+    // CHAT DE FINALIZAR PEDIDO
+    // ==========================
+    function startChat() {
+
+        if(cart.length === 0){
+            alert("Tu carrito está vacío!");
+            return;
+        }
+
+        // 🔥 CERRAR CARRITO
+        document.getElementById("cartOverlay").classList.remove("active");
+
+        const chat = document.getElementById("order-chat");
+        chat.style.display = "flex";
+
+        document.getElementById("chat-messages").innerHTML = "";
+        document.getElementById("chat-buttons").innerHTML = "";
+
+        addBotMessage("¡Hola! Vamos a finalizar tu pedido.");
+        askTipoEntrega();
+    }
+
+    function addBotMessage(text) {
+        const box = document.getElementById("chat-messages");
+        const msg = document.createElement("div");
+        msg.classList.add("chat-message", "bot");
+        msg.innerText = text;
+        box.appendChild(msg);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+        const box = document.getElementById("chat-messages");
+        const msg = document.createElement("div");
+        msg.classList.add("chat-message", "user");
+        msg.innerText = text;
+        box.appendChild(msg);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function addButtons(options) {
+        const container = document.getElementById("chat-buttons");
+        container.innerHTML = "";
+        options.forEach(option => {
+            const btn = document.createElement("button");
+            btn.innerText = option.text;
+            btn.onclick = option.action;
+            container.appendChild(btn);
+        });
+    }
+
+    // ==========================
+    // PASOS DEL CHAT
+    // ==========================
+    function askTipoEntrega() {
+        addBotMessage("¿Cómo quieres recibir tu pedido?");
+        addButtons([
+            { 
+                text: "📍 Domicilio", 
+                action: () => { 
+                    tipoEntrega = "Domicilio";
+                    addUserMessage("Domicilio"); 
+                    askDireccion(); 
+                } 
+            },
+            { 
+                text: "🏃 Retiro en local", 
+                action: () => { 
+                    tipoEntrega = "Retiro en local";
+                    addUserMessage("Retiro en local"); 
+                    askPago(); 
+                } 
+            }
+        ]);
+    }
+
+    function askDireccion() {
+        addBotMessage("Por favor escribe tu dirección:");
+
+        const container = document.getElementById("chat-buttons");
+        container.innerHTML = "";
+
+        const input = document.createElement("input");
+        input.placeholder = "Escribe tu dirección...";
+        input.style.padding = "8px";
+        input.style.borderRadius = "6px";
+        input.style.border = "1px solid #ccc";
+
+        input.addEventListener("keypress", function(e) {
+            if (e.key === "Enter" && input.value.trim() !== "") {
+                direccionEntrega = input.value;
+                addUserMessage(direccionEntrega);
+                input.remove();
+                askPago();
+            }
+        });
+
+    container.appendChild(input);
+    input.focus();
+    }
+    function askPago() {
+        addBotMessage("¿Cuál es tu método de pago?");
+        addButtons([
+            { text: "Efectivo 💵", action: () => finalizarTodo("Efectivo") },
+            { text: "Transferencia 💳", action: () => finalizarTodo("Transferencia") }
+        ]);
+    }
+    function finalizarTodo(pago) {
+
+        metodoPago = pago;
+
+        addUserMessage(pago);
+        addBotMessage("✅ Pedido Casi Listo Confirmalo Abajo.");
+
+        const numero = "56955369975";
+        let mensajeFinal = "Hola, mi pedido es:\n\n";
+
+        cart.forEach(item => {
+            mensajeFinal += `- ${item.name} x${item.quantity}\n`;
+        });
+
+        let total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+        mensajeFinal += `\n-Tipo de entrega: ${tipoEntrega}`;
+
+        if (tipoEntrega === "Domicilio") {
+            mensajeFinal += `\n-Dirección: ${direccionEntrega}`;
+        }
+
+        mensajeFinal += `\n- Método de pago: ${metodoPago}`;
+        mensajeFinal += `\n- Total: $${total.toLocaleString("es-CL")}`;
+
+        cart = [];
+        updateCart();
+
+        const mensajeURL = encodeURIComponent(mensajeFinal);
+        const link = `https://wa.me/${numero}?text=${mensajeURL}`;
+
+        addButtons([
+            { 
+                text: "Enviar pedido por WhatsApp 📲", 
+                action: () => window.open(link, "_blank") 
+            }
+        ]);    
+
+
+    }
+
+    function filterMenu(category, btn) {
+
+        // Activar botón
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const items = document.querySelectorAll(".menu-item");
+
+        items.forEach(item => {
+            if (item.classList.contains(category)) {
+                item.style.display = "block";
+            } else {
+                item.style.display = "none";
+            }
+        });
+    }
+    // Mostrar solo burgers al cargar la página
+    window.addEventListener("DOMContentLoaded", function() {
+        const firstBtn = document.querySelector(".filter-btn.active");
+        filterMenu("burgers", firstBtn);
+
+    });
+    function closeChat() {
+        const chat = document.getElementById("order-chat");
+        chat.style.display = "none";
+    }
+
+    let currentIndex = 0;
+
+    function moveSlide(direction) {
+        const track = document.getElementById("carouselTrack");
+        const slides = document.querySelectorAll(".carousel-slide");
+
+        currentIndex += direction;
+
+        if (currentIndex < 0) {
+            currentIndex = slides.length - 1;
+        }
+
+        if (currentIndex >= slides.length) {
+            currentIndex = 0;
+        }
+
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+    }
+
+    // Auto slide cada 5 segundos
+    setInterval(() => {
+        moveSlide(1);
+    }, 5000);
+
+    let heroIndex = 0;
+
+    function moveHero(direction) {
+        const track = document.getElementById("heroTrack");
+        const slides = document.querySelectorAll(".hero-slide");
+
+        heroIndex += direction;
+
+        if (heroIndex < 0) heroIndex = slides.length - 1;
+        if (heroIndex >= slides.length) heroIndex = 0;
+
+        track.style.transform = `translateX(-${heroIndex * 100}%)`;
+    }
+
+    // Auto slide cada 6 segundos
+    setInterval(() => {
+        moveHero(1);
+    }, 6000);
+    </script>
+
